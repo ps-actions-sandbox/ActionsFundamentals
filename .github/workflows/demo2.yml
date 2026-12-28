@@ -58,5 +58,6 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }} 
         run: | 
           gh issue create --title "Deploy başarısız: $VERSION (run: $GITHUB_RUN_NUMBER)" --body "Tetikleyen: @$GITHUB_ACTOR"
