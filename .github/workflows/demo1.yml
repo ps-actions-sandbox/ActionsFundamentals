@@ -2,7 +2,7 @@ name: Basit CI
 
 on:
   push:
-    branches: [enisgunesen-patch-1]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
