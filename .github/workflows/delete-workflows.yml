@@ -1,6 +1,13 @@
 name: Delete Workflows
 
-on: [workflow_dispatch]
+on: 
+  workflow_dispatch:
+    inputs:
+      version:
+        default: "1.0.0"
+        type: string  
+        description: "Version (temp)"
+        required: false
 
 jobs:
   do:
