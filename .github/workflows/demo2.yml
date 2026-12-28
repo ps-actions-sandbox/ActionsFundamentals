@@ -1,0 +1,62 @@
+name: Gelismis CI
+run-name: ${{ format('{0} by {1}', github.ref_name, github.actor) }}   # format DEMOSTEP-1
+
+on:
+  push:
+    branches: [enisgunesen-patch-1, 'feature/**']   
+  workflow_dispatch:   # DEMOSTEP-2
+    inputs:            # DEMOSTEP-10
+      version:
+        description: "Deploy edilecek versiyon (örn. 1.4.2)"
+        required: false
+        type: string
+
+env:                               # DEMOSTEP-3  tüm step'lerde geçerli
+  APP_NAME: my-app
+
+defaults:                          # DEMOSTEP-4  tüm run step'leri için
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10            # DEMOSTEP-5   süre sınırı
+    outputs:                       # DEMOSTEP-9  
+      version: ${{ steps.ver.outputs.version }}  
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Step failed
+        run: exit 1
+        continue-on-error: true    # DEMOSTEP-6 hata olsa da devam et
+
+      - name: Sadece feature branch'lerde
+        if: startsWith(github.ref, 'refs/heads/feature/')
+        run: echo "Feature branch"
+
+      - id: ver                  # DEMOSTEP-9 
+        name: output version
+        run: echo "version=1.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT" # variable tanimlama
+
+  deploy:
+    needs: build                   # DEMOSTEP-7 build'e bağımlı
+    if: !contains(github.event.head_commit.message, '[skip deploy]')     # DEMOSTEP-8 skip deploy
+    runs-on: ubuntu-latest
+    env:                          # DEMOSTEP-10 input.version bos olabilir, default deger set edilir
+      VERSION: ${{ inputs.version || format('1.0.{0}', github.run_number) }}
+    permissions:
+      issues: write                 # DEMOSTEP-11 yalnızca bu job issue açabilir
+    steps:
+      - name: Versiyon kontrolü    # DEMOSTEP-10 
+        if: inputs.version == 'latest'
+        run: echo "::error::'latest' deploy edilemez"; exit 1
+        
+      - run: echo "$APP_NAME deploy ediliyor"  # DEMOSTEP-9  ${{ needs.build.outputs.version }} ekle
+
+      - name: Hata olursa issue aç    # DEMOSTEP-11 
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Deploy başarısız: $VERSION (run #$GITHUB_RUN_NUMBER)" 
