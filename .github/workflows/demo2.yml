@@ -41,7 +41,7 @@ jobs:
 
   deploy:
     needs: build                   # DEMOSTEP-7 build'e bağımlı
-    if: !contains(github.event.head_commit.message, '[skip deploy]')     # DEMOSTEP-8 skip deploy
+    if: ${{ !contains(github.event.head_commit.message, '[skip deploy]') }}  # DEMOSTEP-8 skip deploy
     runs-on: ubuntu-latest
     env:                          # DEMOSTEP-10 input.version bos olabilir, default deger set edilir
       VERSION: ${{ inputs.version || format('1.0.{0}', github.run_number) }}
@@ -58,5 +58,5 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh issue create --title "Deploy başarısız: $VERSION (run #$GITHUB_RUN_NUMBER)" 
+        run: | 
+          gh issue create --title "Deploy başarısız: $VERSION (run: $GITHUB_RUN_NUMBER)" --body "Tetikleyen: @$GITHUB_ACTOR"
