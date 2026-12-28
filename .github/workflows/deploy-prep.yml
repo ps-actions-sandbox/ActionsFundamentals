@@ -1,0 +1,20 @@
+name: PreProd Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:  
+
+jobs:
+  deploy-preprod:
+    name: PreProd Deploy
+    runs-on: ubuntu-latest
+    environment: PreProd
+    steps:
+      - name: Deploy
+        env:
+          DEPLOY_SERVER: ${{ vars.DEPLOY_SERVER }}
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD}}
+        run: |
+          echo "Sunucuya deploy basladi   : $DEPLOY_SERVER pwd: $DEPLOY_PASSWORD"
+          echo "Deploy tamamlandi."
