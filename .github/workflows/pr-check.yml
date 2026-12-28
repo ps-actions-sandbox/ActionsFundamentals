@@ -1,0 +1,27 @@
+name: PR Kontrol
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build
+        run: echo "Uygulama derleniyor..."
+
+  deploy-dev:
+    name: Dev Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment: Dev
+    steps:
+      - name: Deploy
+        env:
+          DEPLOY_SERVER: ${{ vars.DEPLOY_SERVER }}
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD}}
+        run: |
+          echo "Sunucuya deploy basladi   : $DEPLOY_SERVER pwd: $DEPLOY_PASSWORD"
+          echo "Deploy tamamlandi."
