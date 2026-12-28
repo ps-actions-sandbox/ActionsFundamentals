@@ -1,5 +1,5 @@
 name: GitHub Actions Demo
-
+run-name: ${{inputs.run_title}}
 on:
   push:
     branches:
@@ -10,6 +10,10 @@ on:
   schedule: 
     - cron: '15 6 * * 0'
   workflow_dispatch:
+    inputs:
+      run_title:
+        description: Run title
+        required: false
 
 jobs:
   Build:
