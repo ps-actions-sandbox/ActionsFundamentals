@@ -1,3 +1,4 @@
+name: Environment Demo
 on:
   push:
     branches: [ main ]
